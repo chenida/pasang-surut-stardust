@@ -1,0 +1,137 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stardust Tides</title>
+<meta name="claude:search" content="An interactive 3D particle artwork: a jellyfish, manta ray, butterfly, great tree and spiral galaxy made of glowing star dust above a night sea. Drag to orbit, tap the water to make ripples, and press the round button to transform one form into the next.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#050318;color:#f3eeff;font-family:"Cormorant Garamond",Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+div.ui{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+header{padding:22px 24px;text-shadow:0 0 12px #050318}
+h1{margin:0;font-weight:600;font-size:clamp(34px,8vmin,68px);line-height:1.05}
+p{margin:6px 0 0;font-style:italic;font-size:clamp(17px,2.8vmin,22px);max-width:22em;color:#c9bdf5}
+footer{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 10px 18px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
+button{pointer-events:auto;font:400 17px "Cormorant Garamond",Georgia,serif;color:#c9bdf5;background:none;border:0;border-bottom:1px solid transparent;padding:4px 2px;cursor:pointer}
+button[aria-pressed=true]{color:#fff;border-color:#ffb3e6}
+#next{width:76px;height:76px;border-radius:50%;border:1px solid #ffb3e6;color:#fff;background:#1a0f4499;box-shadow:0 0 28px #b768ff88}
+button:focus-visible{outline:2px solid #7ff6ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Glowing particle creature above a night sea"></canvas>
+<div class="ui">
+<header><h1 id="name"></h1><p id="line" aria-live="polite"></p></header>
+<footer><button id="next">Change</button><nav id="nav" aria-label="Forms"></nav></footer>
+</div>
+<script>
+const FORMS=[
+['The Lantern Jelly','It drifts without a map, carrying its own small dawn.'],
+['The Night Manta','Wide wings, no hurry. The dark water makes room.'],
+['The Ember Butterfly','What was folded tight has learned to open.'],
+['The Listening Tree','Every light in its branches is a wish that stayed.'],
+['The Turning Galaxy','Far enough away, all our storms look like a slow dance.']];
+const N=16000,SEA=9000,c=document.getElementById('c'),gl=c.getContext('webgl',{antialias:false});
+const R=Math.random,TAU=6.2832,rr=(a,b)=>a+R()*(b-a);
+function point(k){
+ const u=R(),a=R()*TAU;
+ if(k===0){ if(u<.55){const t=Math.acos(rr(.05,1)),r=1.1*(R()<.8?1:R());return[r*Math.sin(t)*Math.cos(a),.35+r*.8*Math.cos(t),r*Math.sin(t)*Math.sin(a)]}
+  const s=Math.floor(R()*14)*TAU/14,d=R(),r=.9-.45*d;return[Math.cos(s)*r+Math.sin(d*9+s)*.12,.4-d*1.9,Math.sin(s)*r+rr(-.03,.03)]}
+ if(k===1){ if(u<.14){const d=R();return[rr(-.02,.02),0,-.6-d*1.7]}
+  const x=rr(-1,1),w=Math.pow(1-Math.abs(x),1.3),z=rr(-.55,.75)*w-Math.abs(x)*.55+.15;return[x*2.3,rr(-.12,.12)*w,z]}
+ if(k===2){ if(u<.06)return[rr(-.04,.04),rr(-.7,.7),rr(-.04,.04)];
+  const t=R()*TAU,e=Math.exp(Math.sin(t))-2*Math.cos(4*t)+Math.pow(Math.sin((2*t-Math.PI)/24),5),q=(R()<.35?1:Math.sqrt(R()))*.46;
+  return[Math.sin(t)*e*q,Math.cos(t)*e*q-.1,Math.abs(Math.sin(t)*e*q)*.25]}
+ if(k===3){ if(u<.22){const h=R(),r=.08+.28*Math.pow(1-h,3);return[Math.cos(a)*r,-1.45+h*1.5,Math.sin(a)*r]}
+  const b=Math.floor(R()*9),ba=b*2.4,cy=.1+(b%4)*.3,rad=b?0.85:0,cx=Math.cos(ba)*rad,cz=Math.sin(ba)*rad;
+  if(u<.36){const d=R();return[cx*d,-.4+(cy+.4)*d,cz*d]}
+  const v=rr(-1,1),s=Math.sqrt(1-v*v),r=.55*Math.cbrt(R());return[cx+r*s*Math.cos(a),cy+r*v*.7,cz+r*s*Math.sin(a)]}
+ const d=Math.pow(R(),.8)*2.2,arm=Math.floor(R()*3)*TAU/3+d*2.3+rr(-.3,.3);
+ return[Math.cos(arm)*d,rr(-.1,.1)*(2.3-d),Math.sin(arm)*d];
+}
+const shapes=FORMS.map((_,k)=>{const p=new Float32Array(N*3);for(let i=0;i<N;i++)p.set(point(k),i*3);return p});
+const seed=new Float32Array(N+SEA),from=new Float32Array((N+SEA)*3),to=new Float32Array((N+SEA)*3);
+for(let i=0;i<N+SEA;i++)seed[i]=R();
+for(let i=N;i<N+SEA;i++){const d=Math.sqrt(R())*8,a=R()*TAU,p=[Math.cos(a)*d,-1.6,Math.sin(a)*d];from.set(p,i*3);to.set(p,i*3)}
+from.set(shapes[0]);to.set(shapes[0]);
+let cur=0,prev=0,m=1,yaw=.5,pitch=.22,time=0,last=0,rip=[0,0,-99],drag=null;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VS=`attribute vec3 a,b;attribute float s,sea;
+uniform float m,t,yaw,pit,asp,f,dpr,k0,k1;uniform vec3 rip;varying vec4 col;
+vec3 move(vec3 p,float k){
+ if(k<.5){float w=sin(t*2.+p.y*2.5);p.xz*=1.+.12*w;p.y+=.12*sin(t*2.-1.);}
+ else if(k<1.5){p.y+=sin(t*1.8-abs(p.x)*1.4)*abs(p.x)*.28;}
+ else if(k<2.5){float w=.25+.65*(.5+.5*sin(t*3.));p.z+=abs(p.x)*sin(w);p.x*=cos(w);}
+ else if(k<3.5){p.x+=.04*sin(t+p.y*2.)*(p.y+1.5);}
+ else{float g=t*.15;p.xz=mat2(cos(g),sin(g),-sin(g),cos(g))*p.xz;}
+ return p;}
+vec3 pal(float k){return k<.5?vec3(.45,.8,1.):k<1.5?vec3(.35,1.,.85):k<2.5?vec3(1.,.55,.35):k<3.5?vec3(.75,1.,.55):vec3(.8,.55,1.);}
+void main(){vec3 p;float size;
+ if(sea>.5){p=a;float d=distance(p.xz,rip.xy),age=t-rip.z;
+  float r=sin((d-age*2.2)*9.)*exp(-abs(d-age*2.2)*3.)*exp(-age*.7)*step(0.,age);
+  p.y+=.06*sin(p.x*2.+t)+.05*sin(p.z*3.-t*1.3)+r*.25;
+  col=vec4(mix(vec3(.2,.25,.8),vec3(.7,.9,1.),clamp(r*2.+pow(s,8.),0.,1.)),.55*(1.-length(a.xz)/8.5));size=2.;}
+ else{float e=smoothstep(s*.4,s*.4+.6,m);p=mix(move(a,k0),move(b,k1),e);
+  float fl=sin(e*3.14159);p+=fl*.7*vec3(sin(s*91.+t),cos(s*47.+t),sin(s*63.));
+  vec3 cl=mix(pal(k0),pal(k1),e);cl=mix(cl,vec3(1.,.7,.95),step(.7,fract(s*13.))*.7);
+  col=vec4(cl,.5+.35*sin(t*2.+s*60.));size=1.6+pow(fract(s*29.),10.)*5.;}
+ p.xz=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*p.xz;
+ p.yz=vec2(p.y*cos(pit)+p.z*sin(pit),p.z*cos(pit)-p.y*sin(pit));
+ float z=p.z+6.;gl_Position=vec4(p.x*f/asp,p.y*f,z*(z-.2)/(z+.2),z);
+ gl_PointSize=size*dpr*6./max(z,1.);}`;
+const FS=`precision mediump float;varying vec4 col;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(col.rgb,col.a*max(0.,1.-d*d));}`;
+let U={},bufA,bufB;
+function init(){
+ const pr=gl.createProgram();
+ for(const [ty,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const sh=gl.createShader(ty);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(pr,sh)}
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+ const attr=(n,data,size)=>{const b=gl.createBuffer(),l=gl.getAttribLocation(pr,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0);return b};
+ bufA=attr('a',from,3);bufB=attr('b',to,3);attr('s',seed,1);
+ const sea=new Float32Array(N+SEA);sea.fill(1,N);attr('sea',sea,1);
+ for(const n of ['m','t','yaw','pit','asp','f','dpr','k0','k1','rip'])U[n]=gl.getUniformLocation(pr,n);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(.02,.012,.095,1);return true;
+}
+const nav=document.getElementById('nav');
+function label(){document.getElementById('name').textContent=FORMS[cur][0];document.getElementById('line').textContent=FORMS[cur][1];[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur))}
+function go(k){
+ if(k===cur||m<1)return;
+ from.set(shapes[cur]);to.set(shapes[k]);prev=cur;cur=k;m=0;label();
+ if(bufA){gl.bindBuffer(gl.ARRAY_BUFFER,bufA);gl.bufferSubData(gl.ARRAY_BUFFER,0,from);gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferSubData(gl.ARRAY_BUFFER,0,to)}
+}
+FORMS.forEach((F,i)=>{const b=document.createElement('button');b.textContent=F[0].split(' ').pop();b.onclick=()=>go(i);nav.append(b)});
+document.getElementById('next').onclick=()=>go((cur+1)%FORMS.length);
+const lens=()=>{const asp=c.clientWidth/c.clientHeight;return{asp,f:2.2*Math.min(1,asp*1.15)}};
+c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:0};c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.007;pitch=Math.max(-.05,Math.min(.9,pitch+dy*.004));drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY};
+c.onpointercancel=()=>drag=null;
+c.onpointerup=e=>{if(drag&&drag.moved<8){
+ const {asp,f}=lens(),dx=(e.clientX/c.clientWidth*2-1)*asp/f,dy=(1-(e.clientY-c.getBoundingClientRect().top)/c.clientHeight*2)/f;
+ const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const inv=(x,y,z)=>{const Y=y*cp-z*sp,Z=y*sp+z*cp;return[x*cy+Z*sy,Y,-x*sy+Z*cy]};
+ const o=inv(0,0,-6),d=inv(dx,dy,1),h=(-1.6-o[1])/d[1];
+ if(h>0)rip=[o[0]+d[0]*h,o[2]+d[2]*h,time]}
+ drag=null};
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt*(calm?.3:1);m=Math.min(1,m+dt/2.6);
+ if(!drag&&!calm)yaw+=dt*.08;
+ const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h)}
+ const L=lens();gl.clear(gl.COLOR_BUFFER_BIT);
+ const v={m,t:time,yaw,pit:pitch,asp:L.asp,f:L.f,dpr,k0:m<1?prev:cur,k1:cur};
+ for(const n in v)gl.uniform1f(U[n],v[n]);
+ gl.uniform3fv(U.rip,rip);gl.drawArrays(gl.POINTS,0,N+SEA);requestAnimationFrame(frame);
+}
+label();
+if(gl&&init())requestAnimationFrame(frame);
+else document.getElementById('line').textContent='This artwork needs WebGL. Try opening it in another browser.';
+</script>
+</body>
+</html>
+
+</body></html>
